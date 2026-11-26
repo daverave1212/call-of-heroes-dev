@@ -7,7 +7,7 @@ import * as U from '../../utils'
 
 import { VALID_SPELL_TOP_STATS } from '../Spell/HelperComponents/SpellTopStats'
 import Icon from '../Icon'
-import MonsterCalculations from '../../databases/MonsterCalculations.json'
+import MonsterCalculations from '../../databases/Other/MonsterCalculations.json'
 import classNames from 'classnames'
 import { SpellTopStats } from '../Spell/HelperComponents/SpellTopStats'
 
@@ -23,6 +23,7 @@ export default function MonsterAbility({monster, monsterXP, ability, isPassive, 
     }
 
     const {
+        A,
         Combo,
         EffectGreen,
         Upgrade,
@@ -31,17 +32,7 @@ export default function MonsterAbility({monster, monsterXP, ability, isPassive, 
         IsUltimate
     } = abilityBody
 
-    const nActionPoints = U.getActionPointsByA(abilityBody.A, {
-        '3 Action Points': 3,
-        '2 Action Points': 2,
-        '1 Action Point': 1,
-        '1 Action': 2,
-        'Half-Action': 1,
-        '0 Actions': 0,
-        'Reaction': 1,
-        'Passive': 0,
-        [null]: 2
-    })
+    const nActionPoints = U.getActionPointsByA(A)
 
 
     const isEpic = U.isMonsterEpic(monster)
@@ -52,13 +43,16 @@ export default function MonsterAbility({monster, monsterXP, ability, isPassive, 
     const baseMonsterXP = monsterTotalXP / howManyMonstersIsItWorth // E.g. 250 with degree 5 -> 125
     const fixedMonsterXP = U.roundDownTo(baseMonsterXP, 25)
 
-    const damagePer2AP = MonsterCalculations.Calculations.XPToDamageTable[fixedMonsterXP] ?? 4
-    const damagePer1AP = U.roundDownTo(damagePer2AP / 2, 0.5)
+    const damagePerTurn = MonsterCalculations.Calculations.XPToDamageTable[fixedMonsterXP] ?? 4
+    const damagePer1AP = U.roundDownTo(damagePerTurn / 2, 0.5)
 
     const abilityDamageBase =
-        (nActionPoints == 2? damagePer2AP:
-        nActionPoints == 1? damagePer1AP:
-        nActionPoints == 0? damagePer1AP:
+        (nActionPoints == 2?
+            damagePerTurn:
+        nActionPoints == 1?
+            damagePer1AP:
+        nActionPoints == 0?
+            damagePer1AP:
         damagePer1AP) ?? 2.5
 
     // console.log(name)
@@ -94,25 +88,26 @@ export default function MonsterAbility({monster, monsterXP, ability, isPassive, 
         'Damage+1': { tag: 'span',      text: 'Error', func: () => U.numberToDiceEquivalent(abilityDamageBase + 1) },
         'Damage+2': { tag: 'span',      text: 'Error', func: () => U.numberToDiceEquivalent(abilityDamageBase + 2) },
         'Damage+3': { tag: 'span',      text: 'Error', func: () => U.numberToDiceEquivalent(abilityDamageBase + 3) },
-        'Auto-1': { tag: 'span',      text: 'Error', func: () => U.numberToDiceEquivalent(abilityDamageBase - 1) }, // Identical to above
-        'Auto-2': { tag: 'span',      text: 'Error', func: () => U.numberToDiceEquivalent(abilityDamageBase - 2) }, // Identical to above
-        'Auto-3': { tag: 'span',      text: 'Error', func: () => U.numberToDiceEquivalent(abilityDamageBase - 3) }, // Identical to above
-        'Auto+1': { tag: 'span',      text: 'Error', func: () => U.numberToDiceEquivalent(abilityDamageBase + 1) }, // Identical to above
-        'Auto+2': { tag: 'span',      text: 'Error', func: () => U.numberToDiceEquivalent(abilityDamageBase + 2) }, // Identical to above
-        'Auto+3': { tag: 'span',      text: 'Error', func: () => U.numberToDiceEquivalent(abilityDamageBase + 3) }, // Identical to above
+        'Auto-1': { tag: 'span',        text: 'Error', func: () => U.numberToDiceEquivalent(abilityDamageBase - 1) }, // Identical to above
+        'Auto-2': { tag: 'span',        text: 'Error', func: () => U.numberToDiceEquivalent(abilityDamageBase - 2) }, // Identical to above
+        'Auto-3': { tag: 'span',        text: 'Error', func: () => U.numberToDiceEquivalent(abilityDamageBase - 3) }, // Identical to above
+        'Auto+1': { tag: 'span',        text: 'Error', func: () => U.numberToDiceEquivalent(abilityDamageBase + 1) }, // Identical to above
+        'Auto+2': { tag: 'span',        text: 'Error', func: () => U.numberToDiceEquivalent(abilityDamageBase + 2) }, // Identical to above
+        'Auto+3': { tag: 'span',        text: 'Error', func: () => U.numberToDiceEquivalent(abilityDamageBase + 3) }, // Identical to above
         'Damage1': { tag: 'span',       text: 'Error', func: () => U.numberToDiceEquivalent(damagePer1AP) },
-        'Damage2': { tag: 'span',       text: 'Error', func: () => U.numberToDiceEquivalent(damagePer2AP) },
+        'Damage2': { tag: 'span',       text: 'Error', func: () => U.numberToDiceEquivalent(damagePerTurn) },
         'DamageLess': { tag: 'span',    text: 'Error', func: () => U.numberToDiceEquivalent(U.roundToNearest(abilityDamageBase * 0.7, 0.5)) },
         'DamageAoE': { tag: 'span',     text: 'Error', func: () => U.numberToDiceEquivalent(U.roundToNearest(abilityDamageBase * 0.7, 0.5)) },
         'DamageAoEAuto': { tag: 'span', text: 'Error', func: () => U.numberToDiceEquivalent(U.roundToNearest(abilityDamageBase * 0.7, 0.5)) },
         'DamageAoE1': { tag: 'span',    text: 'Error', func: () => U.numberToDiceEquivalent(U.roundToNearest(damagePer1AP * 0.7, 0.5)) },
-        'DamageAoE2': { tag: 'span',    text: 'Error', func: () => U.numberToDiceEquivalent(U.roundToNearest(damagePer2AP * 0.7, 0.5)) },
+        'DamageAoE2': { tag: 'span',    text: 'Error', func: () => U.numberToDiceEquivalent(U.roundToNearest(damagePerTurn * 0.7, 0.5)) },
         'DamageHalf': { tag: 'span',    text: 'Error', func: () => U.numberToDiceEquivalent(U.roundToNearest(abilityDamageBase * 0.5, 0.5)) },
         'Damage-50%': { tag: 'span',    text: 'Error', func: () => U.numberToDiceEquivalent(U.roundToNearest(abilityDamageBase * 0.5, 0.5)) },
         'Damage+50%': { tag: 'span',    text: 'Error', func: () => U.numberToDiceEquivalent(U.roundToNearest(abilityDamageBase * 1.5, 0.5)) },
         'DamageDouble': { tag: 'span',  text: 'Error', func: () => U.numberToDiceEquivalent(U.roundToNearest(abilityDamageBase * 2, 0.5)) },
         'DamageThird': { tag: 'span',   text: 'Error', func: () => U.numberToDiceEquivalent(U.roundToNearest(abilityDamageBase * 0.35, 0.5)) },
         'DamageQuick': { tag: 'span',   text: 'Error', func: () => getQuickAttackDamage() },
+        'QuickAuto': { tag: 'span',     text: 'Error', func: () => getQuickAttackDamage() },
     }
     const CUSTOM_MONSTER_FUNCTION_SYMBOLS = {
         'DamageTimes': args => {
@@ -127,9 +122,9 @@ export default function MonsterAbility({monster, monsterXP, ability, isPassive, 
             }
         }
     }
-    function isDamageValueAuto(damageValue) {
+    function isValueAuto(damageValue) {
         if (!U.isString(damageValue)) {
-            return damageValue
+            return false
         }
         const possibleSymbols = Object.keys(CUSTOM_MONSTER_SYMBOLS)
         const isAuto = possibleSymbols.some(symbol => damageValue.startsWith(symbol))
@@ -150,15 +145,19 @@ export default function MonsterAbility({monster, monsterXP, ability, isPassive, 
     }
 
     function getAbilityBodyDiv() {
-        if (abilityBody == 'QuickAuto' || (abilityBody == 'Auto' && name == 'Quick Attack')) {
-            const diceDamage = getQuickAttackDamage()
-            return <p><Icon name="Damage" style={{marginTop: '2px'}}/> <span className='monster-ability__effect-desc text-font'>{ diceDamage }</span></p>
-        }
-        if (U.isString(abilityBody)) {
-            return <AbilityEffect>{ U.parseTextWithSymbols(abilityBody, CUSTOM_MONSTER_SYMBOLS, CUSTOM_MONSTER_FUNCTION_SYMBOLS) }</AbilityEffect>
-        }
+        // if (isValueAuto(abilityBody)) {
 
-        const effectName = U.getAnyPropNameExcept(abilityBody, [
+        // }
+        // if (abilityBody == 'QuickAuto' || (abilityBody == 'Auto' && name == 'Quick Attack')) {
+        //     const diceDamage = getQuickAttackDamage()
+        //     console.log("Its'auto yep")
+        //     return <p><Icon name="Damage" style={{marginTop: '2px'}}/> <span className='monster-ability__effect-desc text-font'>{ diceDamage }</span></p>
+        // }
+        // if (U.isString(abilityBody)) {
+        //     return 
+        // }
+
+        const effectName = U.isString(abilityBody)? null: U.getAnyPropNameExcept(abilityBody, [
             'Name',
             'A',
             'Damage',
@@ -173,21 +172,34 @@ export default function MonsterAbility({monster, monsterXP, ability, isPassive, 
             '_alreadyHasStatusEffectDescriptions'
         ])
         
-        const Effect = abilityBody.Effect == null? null: U.parseTextWithSymbols(abilityBody.Effect, CUSTOM_MONSTER_SYMBOLS, CUSTOM_MONSTER_FUNCTION_SYMBOLS)
+        const Effect =
+            U.isString(abilityBody) && !isValueAuto(abilityBody)?
+                <AbilityEffect>{ U.parseTextWithSymbols(abilityBody, CUSTOM_MONSTER_SYMBOLS, CUSTOM_MONSTER_FUNCTION_SYMBOLS) }</AbilityEffect>
+            :abilityBody.Effect == null?
+                null
+            :
+                U.parseTextWithSymbols(abilityBody.Effect, CUSTOM_MONSTER_SYMBOLS, CUSTOM_MONSTER_FUNCTION_SYMBOLS)
         const Damage =
+            name == 'Quick Attack'?
+                getQuickAttackDamage():
+            isValueAuto(abilityBody)?
+                U.parseTextWithSymbols(parseDamgeValueAuto(abilityBody), CUSTOM_MONSTER_SYMBOLS, CUSTOM_MONSTER_FUNCTION_SYMBOLS):
             abilityBody.Damage == null?
                 null:
-            isDamageValueAuto(abilityBody.Damage)?
+            isValueAuto(abilityBody.Damage)?
                 U.parseTextWithSymbols(parseDamgeValueAuto(abilityBody.Damage), CUSTOM_MONSTER_SYMBOLS, CUSTOM_MONSTER_FUNCTION_SYMBOLS):
             U.parseTextWithSymbols(abilityBody.Damage, CUSTOM_MONSTER_SYMBOLS, CUSTOM_MONSTER_FUNCTION_SYMBOLS)
         const specialEffect = effectName == null? null: U.parseTextWithSymbols(abilityBody[effectName], CUSTOM_MONSTER_SYMBOLS, CUSTOM_MONSTER_FUNCTION_SYMBOLS)
 
+
+        console.log({abilityBody, Effect, Damage, effectName, specialEffect})
+
         return (
             <div className={`flex column gap-half`} style={{paddingTop: '0.25rem'}}>
-                { abilityBody.Damage && (
+                { Damage && (
                     <p><Icon name="Damage" style={{marginTop: '2px'}}/> <span className='monster-ability__effect-desc text-font'>{ Damage }</span></p>
                 ) }
-                { abilityBody.Effect && (
+                { Effect && (
                     <AbilityEffect>{ Effect }</AbilityEffect>
                 ) }
                 { effectName != null && <p style={{marginTop: '3px'}}>
@@ -215,12 +227,13 @@ export default function MonsterAbility({monster, monsterXP, ability, isPassive, 
     }
 
     const passiveOrActveClass = isPassive === true? 'monster-ability--passive' : 'monster-ability--active'
-    const spellTopTags =
-        abilityBody.A != null?
-            abilityBody: 
-        isPassive === true?
-            abilityBody:
-        {...{A: '1 Action'}, ...abilityBody}
+    const aDisplay =
+        U.isNumber(abilityBody.A) || U.isStringNumeric(abilityBody.A)?
+            abilityBody.A + ' Action Points'
+        :abilityBody.A == null?
+            '2 Action Points':
+        abilityBody.A
+    const spellTopTags = {...abilityBody, A: aDisplay}
     const validSpellTopTags = U.getSpellValidTopStatsObject(spellTopTags)
     const hasTopTags = Object.keys(validSpellTopTags).length > 0
 
@@ -236,7 +249,7 @@ export default function MonsterAbility({monster, monsterXP, ability, isPassive, 
             ...style
         }}>
             <div className={`monster-ability__banner`}></div>
-            <div className='monster-ability__body'>
+            <div className='monster-ability__body gap-half'>
                 <h4 style={style}>{ name }</h4>
                 { hasTopTags && topStatsComponent }
                 { getAbilityBodyDiv() }

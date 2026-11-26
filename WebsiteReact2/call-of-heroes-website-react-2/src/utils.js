@@ -798,11 +798,15 @@ export function isMonsterEpic(monster) {
 }
 export function getActionPointsByA(A, options={
     '3 Action Points': 3,
+    3: 3,
     '1 Action': 2,
+    2: 2,
     'Half-Action': 1,
+    1: 1,
     '0 Actions': 0,
     'Reaction': 0,
     'Passive': 0,
+    0: 0,
     [null]: 2
 }) {
     if (!(A in options)) {

@@ -5,22 +5,13 @@ import KeywordTag from './KeywordTag';
 
 import './SpellTopStats.css'
 
+
 export function SpellTopStats({ className, tags, keywords }) {
     const { Name, A, DisplayA, Cost, Range, Cooldown, Duration, Requirement, DisplayRequirement, Replacement, Hands, Stat, Special, Price, XP } = tags;
     
     const validSpellTopTags = getSpellTopStatsIconsAndSpans(tags);
 
-    function getDisplayA() {
-        const usedA = DisplayA != null ?
-                DisplayA
-            : A != null ?
-                A
-            : null;
-        if (isNumber(usedA)) {
-            return `${usedA} Action Points`;
-        }
-        return usedA;
-    }
+
 
     const parsedKeywords = getSpellTags({ Tags: keywords });
 

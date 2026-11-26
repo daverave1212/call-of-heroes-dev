@@ -1,5 +1,5 @@
 import * as U from '../../utils.js'
-import MonsterCalculations from '../../databases/MonsterCalculations.json'
+import MonsterCalculations from '../../databases/Other/MonsterCalculations.json'
 import Page from '../../containers/Page/Page'
 import TwoColumns from '../TwoColumns/TwoColumns'
 import Column from '../TwoColumns/Column'
